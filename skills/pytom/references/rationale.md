@@ -82,7 +82,7 @@ For parameters, fields, and returns, expose the collection operations the code n
 
 ## Functions and APIs
 
-### Fail fast with explicit errors
+### Prefer explicit, early errors over silent fallbacks
 
 If a caller supplies a config path and the file cannot be read or parsed, report
 the failure and identify the file. Silently loading defaults can let the program
