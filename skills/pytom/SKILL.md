@@ -55,6 +55,9 @@ style. Treat preferences as defaults and use judgment in context.
 
 ## Functions and APIs
 
+- **Fail fast with explicit errors.** Surface failures as soon as you detect
+  them and give the caller enough context to understand what went wrong.
+  Reserve fallbacks for expected conditions covered by the operation's contract.
 - **Prefer required parameters and fields internally.** At public boundaries
   such as CLIs, configuration, and APIs, use a default when omission has a
   clear meaning or preserves existing behavior. Keep the value required when

@@ -20,6 +20,15 @@ Follow the repository's testing conventions. When it leaves the choice open, wri
 
 Prefer focused pytest fixtures for setup, teardown, and shared test data.
 
+## Production code quality
+
+Never sacrifice the simplicity, readability, or maintainability of production
+code to make tests easier to write. Design production code on its own merits
+and adapt the tests to that design.
+
+For example, adding a dependency parameter solely so a test can pass a mock
+makes the production API more complex for the sake of the test.
+
 ## Prefer real dependencies when practical
 
 Use an isolated test instance, such as a local or containerized database or Redis, so the test exercises your actual integration.
