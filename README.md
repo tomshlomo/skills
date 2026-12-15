@@ -47,6 +47,18 @@ Breaks the explanation of the current topic into smaller steps, so a question or
 - You are about to ask an agent to explain something and want room to steer along the way
 - A long single answer would hide a question or disagreement near the start
 
+### pytom
+
+Applies Tom's Python style to Python edits. The main guide covers typing, data
+modeling, API design, resource lifetimes, and code organization, with on-demand
+guides for CLIs, marimo, logging, testing, and package layout.
+
+Install PyTom globally:
+
+```bash
+npx skills add tomshlomo/skills@pytom -g -y
+```
+
 ## Adding skills
 
 Add a new directory under `skills/<name>/` with a `SKILL.md` file. Optionally register it in `skills.sh.json` for grouping on [skills.sh](https://skills.sh/).
