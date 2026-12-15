@@ -8,15 +8,19 @@ Read the relevant section when a rule is hard to apply or you need to explain th
 
 A complete signature gives the checker a contract to verify at every call and return. Private and nested helpers can pass a wrong value just as easily as public functions. Let the checker infer locals from assignments and annotate the points where values enter and leave functions.
 
-### Keep explicit annotations free of `Any`
+### Prefer `object` over `Any` for values of unknown type
 
-`Any` lets unchecked operations pass through a signature. `object` makes an unknown value explicit and lets the checker require narrowing before type-specific operations. Use available stubs. When a valid operation still needs an ignore, scope it to the line and diagnostic and explain why. Inferred `Any` from a dependency can still arise in ordinary code.
+`Any` lets unchecked operations pass through a signature. `object` makes an unknown value explicit and lets the checker require narrowing before type-specific operations. Inferred `Any` from dependencies is usually acceptable.
 
-### Prefer checkable narrowing
+### Use type stubs when available
 
-Use ordinary control flow to make the type clear to the checker. When an invariant needs an explicit check, `assert value is not None` or `assert isinstance(value, ExpectedType)` can surface a broken assumption close to its source. A cast changes what the checker accepts and leaves the runtime value untouched. Use it sparingly when an invariant already guarantees the type. Use ordinary validation at a boundary where a check must run even with assertions disabled.
+Stubs let the type checker verify arguments and return types for calls into dependencies.
 
-### Validate at application boundaries
+### Prefer fixing type issues over suppressing them
+
+Use ordinary control flow to make the type clear to the checker. If it still needs help narrowing a value, `assert value is not None` or `assert isinstance(value, ExpectedType)` can surface a broken assumption close to its source. A cast changes what the checker accepts and leaves the runtime value untouched. Use it sparingly when an invariant already guarantees the type. If a valid operation still needs an ignore, scope it to the line and diagnostic and explain why. Use ordinary validation at a boundary where a check must run even with assertions disabled.
+
+### Prefer boundary validation over repeated type checks
 
 Databases, CLI arguments, files, and API payloads can supply values that violate the program’s type assumptions. Check them when they enter typed code so invalid input fails close to its source. Inside the application, rely on the types established at the boundary.
 
@@ -24,7 +28,7 @@ Databases, CLI arguments, files, and API payloads can supply values that violate
 
 A raw `str` can lose the fact that it passed an email check as soon as it leaves the function that checked it. Parse the input into an `Email` value whose construction checks the invariant. Every internal function that accepts `Email` can rely on that guarantee. Construction routes that accept raw input need to preserve it.
 
-### Model distinct cases as unions
+### Prefer a union of distinct types when optional fields imply which case you have
 
 An object with optional `data`, `source`, and `error` fields can represent both success and failure at once, or neither. Each union variant can carry exactly the fields its case requires.
 
@@ -48,7 +52,7 @@ FetchResult = FetchSucceeded | FetchFailed
 
 An optional field still makes sense when it can genuinely be absent within a valid case.
 
-### Check exhaustiveness
+### Make exhaustive handling checkable
 
 A new union variant can go unhandled in code that previously covered every case. For a closed set such as a union, a `Literal`, or an enum, `assert_never` asks the checker to verify that the final branch has no values left. Use it wherever the handler intends to cover the whole set. A narrowing `if`/`elif` chain can express the same check as a `match`.
 
@@ -63,10 +67,6 @@ def describe_result(result: FetchResult) -> str:
         return result.error
     assert_never(result)
 ```
-
-### Use literals and enums for closed sets
-
-A signature such as `render(format: Literal["json", "text"])` lets the checker catch a misspelled argument and keeps the literal strings as the interface. An enum gives domain choices names such as `RunMode.PREVIEW`. At a boundary, parsing raw input with `RunMode(raw)` also checks membership at runtime.
 
 ### Distinguish domain values
 

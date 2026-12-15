@@ -16,31 +16,68 @@ style. Treat preferences as defaults and use judgment in context.
 - **Annotate function signatures.** Annotate parameters and return types,
   including `-> None`, on public, private, and nested functions. Let the type
   checker infer local variables.
-- **Keep explicit annotations free of `Any`.** Prefer `object` for genuinely unknown
-  values and narrow it when needed. Use available type stubs for dependencies.
-  Inferred `Any` from a dependency can flow through the code. If a checker rejects
-  a valid operation, keep the ignore local and give the diagnostic code and a
-  short reason.
-- **Prefer checkable narrowing.** Let annotations and ordinary control flow
-  establish types. When an internal invariant needs an explicit check, prefer
-  `assert isinstance(value, ExpectedType)` or `assert value is not None`. Reserve
-  `cast()` for a type already guaranteed by an invariant the checker cannot see.
-- **Validate at application boundaries.** Fail fast on invalid incoming data from
-  databases, CLI arguments, and other external inputs. Inside the application,
-  trust the resulting types and their annotations.
-- **Parse, don’t validate.** When a value must satisfy a stronger invariant than
-  its raw type expresses, turn it into a type that guarantees the invariant.
-  For example, have internal functions accept a validated `Email`.
-- **Model distinct cases as unions.** Prefer a type for each valid case. Look for
-  models whose optional fields implicitly identify which case they represent.
-  A result with optional data and error fields can usually be expressed as
-  `FetchSucceeded | FetchFailed`, with the required fields on each variant.
-- **Check exhaustiveness.** When branching over a union, `Literal`, or enum is
-  meant to cover every case, prefer an exhaustive `match` with
-  `case _: assert_never(value)` as the final branch.
-- **Use literals and enums for closed sets.** Use `Literal` when the literal
-  values are the interface. Use an enum when callers should work with named
-  domain members.
+- **Prefer `object` over `Any` for values of unknown type.** With `object`, the
+  type checker requires you to narrow the value before using type-specific
+  operations. Keep explicit function and field annotations free of `Any`.
+  Inferred `Any` from dependencies is usually acceptable.
+- **Use type stubs when available.** They let the type checker verify calls
+  into dependencies.
+- **Prefer fixing type issues over suppressing them.** If annotations and
+  ordinary control flow don't narrow the type enough, prefer an assertion such
+  as `assert isinstance(value, ExpectedType)` or `assert value is not None`.
+  If the assumption is wrong, the assertion raises immediately. Use `cast()`
+  sparingly, when the type is already guaranteed and the checker can't see why.
+  Treat `# type: ignore` as a last resort. Keep it on the affected line, specify
+  the diagnostic code, and include a short reason.
+- **Prefer boundary validation over repeated type checks.** Check data from
+  databases, CLI arguments, and APIs as it enters the application. Inside the
+  application, trust the type annotations. This catches invalid data at its
+  source and keeps validation consistent.
+- **Parse, don’t validate.** When only some values of a raw type are valid,
+  parse the input into a type that guarantees the invariant. For example,
+  prefer a dedicated `Email` type over a plain `str` for email addresses. Have
+  `Email` wrap the string and validate it during construction, so any function
+  that accepts an `Email` can rely on that check.
+- **Prefer a union of distinct types when optional fields imply which case
+  you have.** A fetch result with optional `data` and `error` can contain both
+  or neither. With `FetchSucceeded | FetchFailed`, success requires data and
+  failure requires an error.
+- **Make exhaustive handling checkable.** When handling every case of a union,
+  `Literal`, or enum, put `assert_never(value)` in the final `else` or
+  `case _` branch.
+
+  ```python
+  from enum import Enum, auto
+  from typing import assert_never
+
+
+  class Color(Enum):
+      RED = auto()
+      GREEN = auto()
+      BLUE = auto()
+      # YELLOW = auto()
+
+
+  def color_label_with_fallback(color: Color) -> str:
+      if color is Color.RED:
+          return "Red"
+      elif color is Color.GREEN:
+          return "Green"
+      else:
+          return "Blue"  # A new color would silently get this label.
+
+
+  def color_label(color: Color) -> str:
+      if color is Color.RED:
+          return "Red"
+      elif color is Color.GREEN:
+          return "Green"
+      elif color is Color.BLUE:
+          return "Blue"
+      else:
+          assert_never(color)  # The type checker flags this if YELLOW is added.
+  ```
+
 - **Distinguish domain values.** Use `NewType` for values that share a base type
   and are easy to mix up, such as `SongId` and `PlaylistId`. Use a wrapper when
   the value needs validation or a distinct runtime type.
