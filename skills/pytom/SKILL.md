@@ -174,3 +174,5 @@ cases.
   Read [testing.md](references/testing.md) when writing tests.
 - **Package layout.** Read [project-structure.md](references/project-structure.md)
   when creating or reorganizing packages.
+- **Rationale.** Read the relevant section of [rationale.md](references/rationale.md)
+  when a rule is hard to apply or you need to explain the tradeoff.
