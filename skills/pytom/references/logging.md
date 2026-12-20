@@ -31,6 +31,8 @@ Let the exception propagate when a caller is responsible for handling it.
 Avoid logging just before re-raising, since the caller may log the same failure
 again.
 
+**Don't do this.**
+
 ```python
 try:
     run_job(job_id)
