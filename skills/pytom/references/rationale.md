@@ -30,27 +30,13 @@ A raw `str` can lose the fact that it passed an email check as soon as it leaves
 
 ### Prefer a union of distinct types when optional fields imply which case you have
 
-An object with optional `data`, `source`, and `error` fields can represent both success and failure at once, or neither. Each union variant can carry exactly the fields its case requires.
-
-```python
-from attrs import frozen
-
-
-@frozen
-class FetchSucceeded:
-    data: bytes
-    source: str
-
-
-@frozen
-class FetchFailed:
-    error: str
-
-
-FetchResult = FetchSucceeded | FetchFailed
-```
-
-An optional field still makes sense when it can genuinely be absent within a valid case.
+A fulfillment object with optional `shipping_address` and `pickup_store_id`
+could be constructed with both fields or with neither. With separate variants,
+constructing `ShipToAddress` requires a shipping address, and constructing
+`StorePickup` requires a pickup store ID. Both carry the order ID. Once the
+checker narrows a `Fulfillment` to one variant, the field specific to that
+variant is available. A field can still be optional when it can genuinely be
+absent within a valid case. [Fulfillment example](../SKILL.md#typing-and-data-modeling)
 
 ### Make exhaustive handling checkable
 
@@ -60,12 +46,13 @@ A new union variant can go unhandled in code that previously covered every case.
 from typing import assert_never
 
 
-def describe_result(result: FetchResult) -> str:
-    if isinstance(result, FetchSucceeded):
-        return f"Loaded {len(result.data)} bytes from {result.source}"
-    if isinstance(result, FetchFailed):
-        return result.error
-    assert_never(result)
+def fulfillment_instructions(fulfillment: Fulfillment) -> str:
+    order_id = fulfillment.order_id
+    if isinstance(fulfillment, ShipToAddress):
+        return f"Ship order {order_id} to {fulfillment.shipping_address}"
+    if isinstance(fulfillment, StorePickup):
+        return f"Hold order {order_id} at store {fulfillment.pickup_store_id}"
+    assert_never(fulfillment)
 ```
 
 ### Distinguish domain values
@@ -151,7 +138,7 @@ In a `uv` workspace, package-level dependencies expose what each independently s
 
 ### Serialization and conversion to standard types
 
-Handwritten field mappings can drift from the model or apply validation inconsistently. Use the conversion library for JSON, dictionaries, and other standard values, with its validation and field alias features at the boundary. For `attrs`, use an explicit `cattrs.Converter` and its `structure` and `unstructure` methods. Register a tagged union with `configure_tagged_union(FetchResult, converter)`, which uses the variant’s class name in `_type` by default. With Pydantic, use its validation and dump methods and set a discriminator on tagged unions with `Field(discriminator=...)`.
+Handwritten field mappings can drift from the model or apply validation inconsistently. Use the conversion library for JSON, dictionaries, and other standard values, with its validation and field alias features at the boundary. For `attrs`, use an explicit `cattrs.Converter` and its `structure` and `unstructure` methods. Register a tagged union with `configure_tagged_union(Fulfillment, converter)`, which uses the variant’s class name in `_type` by default. With Pydantic, use its validation and dump methods and set a discriminator on tagged unions with `Field(discriminator=...)`.
 
 ### Iterator helpers
 
