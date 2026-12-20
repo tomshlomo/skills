@@ -234,12 +234,14 @@ package that already handles it. Reuse gives you tested handling of edge cases
 and can keep the application code shorter. Keeping general-purpose work in
 libraries makes the logic specific to your application easier to follow.
 
-- **Serialization and conversion to standard types.** Use the conversion APIs
-  for your model library when working with JSON, dictionaries, and other
-  standard Python values. Reuse library validation and field aliases to keep
-  the external format in sync with the model. For `attrs`, use an explicit
-  `cattrs.Converter` and register tagged unions with `configure_tagged_union`.
-  For Pydantic, use its validation and dump methods and declare tagged unions
+- **Avoid handwritten serialization and deserialization.** Use library
+  conversion APIs for JSON, dictionaries, and other standard Python values.
+  Reuse validation and field aliases to keep the external format in sync with
+  the model. For `attrs`, use an explicit `cattrs.Converter` with `structure`
+  and `unstructure`, or use a preconfigured converter for a format such as
+  JSON. Register tagged unions with `configure_tagged_union`. For Pydantic,
+  use `model_validate` and `model_dump` for Python values, or
+  `model_validate_json` and `model_dump_json` for JSON. Declare tagged unions
   with `Field(discriminator=...)`.
 - **Iterator helpers.** Prefer helpers from `itertools` or `more-itertools`
   (e.g., `pairwise`, `cycle`, `batched`, `windowed`) when they express the
