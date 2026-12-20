@@ -134,8 +134,10 @@ on-demand guide when it applies to your task.
   represented as `Literal` values or unions of types.
 
 - **Distinguish domain values.** Use `NewType` for values that share a base type
-  and are easy to mix up, such as `SongId` and `PlaylistId`. Use a wrapper when
-  the value needs validation or a distinct runtime type.
+  and are easy to mix up. For example, define `UserId` and `ProductId` over
+  `str` for `count_orders(user_id: UserId, product_id: ProductId) -> int`.
+  The type checker flags a swapped call like `count_orders(product_id, user_id)`.
+  Use a wrapper when the value needs validation or a distinct runtime type.
 - **Use read-only collection interfaces.** For parameters, fields, and return
   types, prefer the interface that provides the operations the code needs. Use
   `Collection` for iteration, membership, and length, `Sequence` for positional
