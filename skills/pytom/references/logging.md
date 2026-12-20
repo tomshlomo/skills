@@ -24,6 +24,31 @@ with bound_contextvars(request_id=request_id):
     process_request()
 ```
 
-## Log exceptions where they are handled
+## Log errors only where they are handled
 
-Let the handling layer log each exception once. Inside an `except` block, prefer `logger.exception("job_failed", job_id=job_id)` to capture the active exception and its traceback. Pass operation-specific context as structured fields.
+Log each exception once, at the layer that decides how to respond to the failure.
+Let the exception propagate when a caller is responsible for handling it.
+Avoid logging just before re-raising, since the caller may log the same failure
+again.
+
+```python
+try:
+    run_job(job_id)
+except JobError:
+    logger.exception("job_failed", job_id=job_id)
+    raise
+```
+
+## Use `logger.exception` inside an `except` block
+
+When logging a caught exception, use `logger.exception` to capture the active
+exception and its traceback. Pass operation-specific context as structured
+fields. Use `logger.error` for error events that have no exception to capture.
+
+```python
+try:
+    run_job(job_id)
+except JobError:
+    logger.exception("job_failed", job_id=job_id)
+    mark_job_failed(job_id)
+```
