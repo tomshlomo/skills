@@ -262,3 +262,5 @@ libraries makes the logic specific to your application easier to follow.
   Read [logging.md](references/logging.md) when adding or changing logs.
 - **Testing.** Test observable behavior with focused, distinct tests.
   Read [testing.md](references/testing.md) when writing tests.
+- **Rationale.** Read the relevant section of [rationale.md](references/rationale.md)
+  when a rule is hard to apply or you need to explain the tradeoff.
