@@ -146,10 +146,9 @@ on-demand guide when it applies to your task.
   `Mapping[K, V]` over `dict[K, V]` for key lookup.
 - **Use `pathlib.Path` for filesystem paths.** A `Path` annotation distinguishes
   paths from ordinary strings, and the type checker can flag a string passed
-  where a path is expected. For example, `directory.parent / filename` builds a
-  path to a file in the parent directory using the platform's path rules.
-  Many Python packages accept `Path` directly, so string conversion is rarely
-  needed.
+  where a path is expected. `Path` also makes path operations concise, as in
+  `directory.parent / filename`. Many Python packages accept `Path` directly,
+  so string conversion is rarely needed.
 
 ## Functions and APIs
 
