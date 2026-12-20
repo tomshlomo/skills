@@ -178,13 +178,26 @@ on-demand guide when it applies to your task.
 ## State, lifetimes, and iteration
 
 - **Prefer immutability over mutable state.**
-- **Prefer frozen classes.** Freeze objects whose state should stay fixed
-  after construction so accidental field reassignment fails immediately.
-  For data models, prefer `@attrs.frozen`.
-- **Derive values from stored state.** Store the inputs and expose the result
-  as a property so the derived value stays consistent with them. Use
-  `@cached_property` when the calculation warrants caching and its inputs
-  stay stable.
+- **Prefer frozen classes.** Prefer `@attrs.frozen` for classes whose state should
+  stay fixed after construction. Freezing catches accidental reassignment, and
+  stable inputs make derived values easier to cache. When the project's
+  dependency constraints rule out attrs, prefer `@dataclass(frozen=True)`.
+- **Derive values from stored state.** Expose derived values as properties. When
+  the inputs stay fixed and the result is worth caching, prefer
+  `@cached_property` over computing and storing it in a post-init hook.
+  `@attrs.frozen` supports cached properties on slotted classes. Frozen
+  dataclasses support them when the instance has a `__dict__`.
+
+  ```python
+  @attrs.frozen
+  class Measurements:
+      values: tuple[float, ...]
+
+      @cached_property
+      def total(self) -> float:
+          return sum(self.values, start=0.0)
+  ```
+
 - **Guarantee cleanup by construction.** When an operation requires a matching
   cleanup step, prefer an API that exposes it through a context manager.
   The caller declares the lifetime with `with`, and cleanup runs when the
