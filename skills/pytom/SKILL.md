@@ -1,9 +1,8 @@
 ---
 name: pytom
 description: >-
-  Apply Tom's Python style when writing, editing, or refactoring Python code,
-  including tests, CLIs, and marimo notebooks. Covers typing, data modeling,
-  API design, resource lifetimes, and code organization.
+  Style guidelines and conventions for writing or editing Python code, with a
+  focus on correctness, strict typing, minimal boilerplate, and maintainability.
 ---
 # PyTom
 
