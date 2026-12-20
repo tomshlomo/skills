@@ -80,7 +80,7 @@ the failure and identify the file. Silently loading defaults can let the program
 continue with settings that differ from the caller's instructions. Use defaults
 when the caller omits an optional config and the API defines that behavior.
 
-### Prefer required parameters and fields internally
+### Avoid defaults for internal parameters and fields
 
 Suppose a function gains an `overwrite` parameter. Making it required lets the checker flag every affected caller so each can choose deliberately. A default of `False` can leave a caller silently skipping a write it meant to overwrite. At a public boundary, a documented default can preserve existing behavior when a caller omits a field. A convenience function can pass that choice explicitly to the internal function.
 
