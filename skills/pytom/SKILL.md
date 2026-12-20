@@ -82,52 +82,50 @@ on-demand guide when it applies to your task.
   to verify that no value can reach that branch. If you add a variant, the
   diagnostic identifies the unhandled variant at the handler that needs updating.
 
-  For example, a fallback that returns blue silently treats a new color as blue.
+  For example, a fallback that prints blue silently treats a new color as blue.
 
   ```python
-  from enum import Enum, auto
-  from typing import assert_never
-
-
   class Color(Enum):
       RED = auto()
       GREEN = auto()
       BLUE = auto()
+      # Uncomment to add a fourth color later.
       # YELLOW = auto()
 
 
-  def to_rgb_with_fallback(color: Color) -> tuple[int, int, int]:
+  def print_rgb_with_fallback(color: Color) -> None:
       if color is Color.RED:
-          return (255, 0, 0)
+          print("255,0,0")
       elif color is Color.GREEN:
-          return (0, 255, 0)
+          print("0,255,0")
       else:
-          return (0, 0, 255)
+          # Implicitly assumes `color is Color.BLUE`.
+          print("0,0,255")
   ```
 
-  With explicit branches alone, a new color can reach the end of the function.
-  A checker may report a missing return.
+  With explicit branches alone, a new color produces no output.
 
   ```python
-  def to_rgb_with_conditions(color: Color) -> tuple[int, int, int]:
+  def print_rgb_with_conditions(color: Color) -> None:
       if color is Color.RED:
-          return (255, 0, 0)
+          print("255,0,0")
       elif color is Color.GREEN:
-          return (0, 255, 0)
+          print("0,255,0")
       elif color is Color.BLUE:
-          return (0, 0, 255)
+          print("0,0,255")
   ```
 
-  Use `assert_never(color)` in the final `else`.
+  Prefer handling each color explicitly and using `assert_never(color)` in the
+  final `else` so the type checker flags any missing case.
 
   ```python
-  def to_rgb(color: Color) -> tuple[int, int, int]:
+  def print_rgb(color: Color) -> None:
       if color is Color.RED:
-          return (255, 0, 0)
+          print("255,0,0")
       elif color is Color.GREEN:
-          return (0, 255, 0)
+          print("0,255,0")
       elif color is Color.BLUE:
-          return (0, 0, 255)
+          print("0,0,255")
       else:
           assert_never(color)
   ```
