@@ -49,9 +49,12 @@ Breaks the explanation of the current topic into smaller steps, so a question or
 
 ### pytom
 
-Applies Tom's Python style to Python edits. The main guide covers typing, data
-modeling, API design, resource lifetimes, and code organization, with on-demand
-guides for CLIs, marimo, logging, and testing.
+PyTom provides conventions for writing, editing, and refactoring Python, with
+an emphasis on correctness, immutability, strict typing, maintainability, and
+minimal boilerplate. The main guide covers data modeling, API design, resource
+lifetimes, and code organization, including package boundaries in `uv`
+workspaces. On-demand guides cover CLIs, marimo notebooks, structured logging,
+and testing with pytest.
 
 Install PyTom globally:
 
