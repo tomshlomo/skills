@@ -57,7 +57,11 @@ def fulfillment_instructions(fulfillment: Fulfillment) -> str:
 
 ### Distinguish domain values
 
-A `SongId` and a `PlaylistId` may both be strings. Giving them distinct `NewType` definitions lets the checker flag a swapped argument. At runtime, a `NewType` value is its underlying value. Use a wrapper when construction needs to validate an invariant or the runtime type must be distinct.
+`UserId = NewType("UserId", str)` and `ProductId = NewType("ProductId", str)`
+give `count_orders` distinct parameter types. The checker flags a call that
+passes the product ID as the user ID. At runtime, both IDs are still strings.
+Use a wrapper when construction needs to validate an invariant or the runtime
+type must be distinct.
 
 ### Use read-only collection interfaces
 
