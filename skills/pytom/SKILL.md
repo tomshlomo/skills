@@ -167,9 +167,10 @@ on-demand guide when it applies to your task.
 - **Keep construction lightweight.** Use constructors to establish valid state.
   Put I/O and expensive setup in named operations so callers can see when they
   happen. Prefer representations that enforce their invariants by construction.
-  For inexpensive checks, start with field validators or constraints. Use a
-  model-level validator or post-init hook when the field-level API cannot
-  express a check.
+  For inexpensive checks, prefer `attrs.validators` on attrs fields and field
+  constraints or `@field_validator` on Pydantic models. When field-level
+  validation cannot express the check, use `__attrs_post_init__` for attrs or
+  `@model_validator` for Pydantic.
 - **Name distinct construction paths.** Give each input representation a named
   factory so callers can see what it expects. For example,
   `Rectangle.from_corners(...)` and `Rectangle.from_origin_and_size(...)`.
