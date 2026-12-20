@@ -77,9 +77,12 @@ on-demand guide when it applies to your task.
   Fulfillment = ShipToAddress | StorePickup
   ```
 
-- **Make exhaustive handling checkable.** When handling every case of a union,
-  `Literal`, or enum, put `assert_never(value)` in the final `else` or
-  `case _` branch.
+- **Make exhaustive handling checkable.** Handle each known variant explicitly
+  and put `assert_never(value)` in the final branch. This tells the type checker
+  to verify that no value can reach that branch. If you add a variant, the
+  diagnostic identifies the unhandled variant at the handler that needs updating.
+
+  For example, a fallback that returns blue silently treats a new color as blue.
 
   ```python
   from enum import Enum, auto
@@ -93,25 +96,44 @@ on-demand guide when it applies to your task.
       # YELLOW = auto()
 
 
-  def color_label_with_fallback(color: Color) -> str:
+  def to_rgb_with_fallback(color: Color) -> tuple[int, int, int]:
       if color is Color.RED:
-          return "Red"
+          return (255, 0, 0)
       elif color is Color.GREEN:
-          return "Green"
+          return (0, 255, 0)
       else:
-          return "Blue"  # A new color would silently get this label.
-
-
-  def color_label(color: Color) -> str:
-      if color is Color.RED:
-          return "Red"
-      elif color is Color.GREEN:
-          return "Green"
-      elif color is Color.BLUE:
-          return "Blue"
-      else:
-          assert_never(color)  # The type checker flags this if YELLOW is added.
+          return (0, 0, 255)
   ```
+
+  With explicit branches alone, a new color can reach the end of the function.
+  A checker may report a missing return.
+
+  ```python
+  def to_rgb_with_conditions(color: Color) -> tuple[int, int, int]:
+      if color is Color.RED:
+          return (255, 0, 0)
+      elif color is Color.GREEN:
+          return (0, 255, 0)
+      elif color is Color.BLUE:
+          return (0, 0, 255)
+  ```
+
+  Use `assert_never(color)` in the final `else`.
+
+  ```python
+  def to_rgb(color: Color) -> tuple[int, int, int]:
+      if color is Color.RED:
+          return (255, 0, 0)
+      elif color is Color.GREEN:
+          return (0, 255, 0)
+      elif color is Color.BLUE:
+          return (0, 0, 255)
+      else:
+          assert_never(color)
+  ```
+
+  The same check works in a `match` with a final `case _`, and for closed sets
+  represented as `Literal` values or unions of types.
 
 - **Distinguish domain values.** Use `NewType` for values that share a base type
   and are easy to mix up, such as `SongId` and `PlaylistId`. Use a wrapper when
