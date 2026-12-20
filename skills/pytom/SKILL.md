@@ -6,9 +6,13 @@ description: >-
 ---
 # PyTom
 
+Use PyTom when writing, editing, or refactoring Python code. It collects
+conventions that prioritize correctness, immutability, strict typing,
+maintainability, and minimal boilerplate.
+
 Follow the repository's conventions where they exist. Apply these rules where
-the repository leaves a choice, or when the user explicitly asks to adopt this
-style. Treat preferences as defaults and use judgment in context.
+the repository leaves a choice or when the user explicitly asks. Open an
+on-demand guide when it applies to your task.
 
 ## Typing and data modeling
 
