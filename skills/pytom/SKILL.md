@@ -138,11 +138,12 @@ on-demand guide when it applies to your task.
   `str` for `count_orders(user_id: UserId, product_id: ProductId) -> int`.
   The type checker flags a swapped call like `count_orders(product_id, user_id)`.
   Use a wrapper when the value needs validation or a distinct runtime type.
-- **Use read-only collection interfaces.** For parameters, fields, and return
-  types, prefer the interface that provides the operations the code needs. Use
-  `Collection` for iteration, membership, and length, `Sequence` for positional
-  access, and `Mapping` for key-to-value lookup. Use an immutable value such as
-  a tuple or frozenset when the collection itself should resist mutation.
+- **Use read-only collection interfaces.** Use them for collection parameters,
+  fields, and return types when consumers only need read access. This makes the
+  mutability contract explicit and lets the type checker catch accidental mutations.
+  For example, prefer `Sequence[T]` over `list[T]` for positional access, or
+  `Collection[T]` when iteration, membership, and length suffice. Prefer
+  `Mapping[K, V]` over `dict[K, V]` for key lookup.
 - **Use `pathlib.Path` for filesystem paths.** Prefer `Path` over strings for
   its filesystem operations and clearer type. Many Python packages accept
   `Path` directly, so string conversion is rarely needed.
