@@ -6,11 +6,12 @@ from its signature and help text from its docstring. It also supports YAML
 config files with command-line overrides, so you get an expressive interface
 with little parser code to maintain.
 
+In `jsonargparse` v5, `datetime.date` is supported directly.
+
 ```python
 from datetime import date
 
 from jsonargparse import CLI
-from jsonargparse.typing import register_type
 
 
 def main(user_id: int, date: date) -> None:
@@ -19,7 +20,6 @@ def main(user_id: int, date: date) -> None:
 
 
 if __name__ == "__main__":
-    register_type(date, serializer=date.isoformat, deserializer=date.fromisoformat)
     CLI(main)
 ```
 
