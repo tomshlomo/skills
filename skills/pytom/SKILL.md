@@ -42,36 +42,26 @@ on-demand guide when it applies to your task.
   `Email` wrap the string and validate it during construction, so any function
   that accepts an `Email` can rely on that check.
 - **Prefer a union of distinct types when optional fields imply which case
-  you have.** An order can be shipped to an address or picked up at a store.
-  This model accepts a shipping order with no address.
+  you have.** A single model with case-specific optional fields can represent
+  incomplete or contradictory states. Give each case its own type with the
+  fields it requires. The type checker then catches missing constructor
+  arguments and requires callers to narrow the union before reading fields
+  specific to one case.
+
+  For example, replace this single fulfillment model
 
   ```python
-  from dataclasses import dataclass
-  from typing import Literal
-
-
   @dataclass(frozen=True)
   class Fulfillment:
       order_id: str
       method: Literal["ship", "pickup"]
       shipping_address: str | None
       pickup_store_id: str | None
-
-
-  Fulfillment(
-      order_id="order-42",
-      method="ship",
-      shipping_address=None,
-      pickup_store_id="store-7",
-  )
   ```
 
-  Give each method its own type with the fields it requires.
+  with a union of the two fulfillment types.
 
   ```python
-  from dataclasses import dataclass
-
-
   @dataclass(frozen=True)
   class ShipToAddress:
       order_id: str
@@ -85,13 +75,8 @@ on-demand guide when it applies to your task.
 
 
   Fulfillment = ShipToAddress | StorePickup
-  fulfillment = ShipToAddress(order_id="order-42", shipping_address="12 Main St")
   ```
 
-  The type checker requires all fields when you construct either variant. It
-  also requires you to narrow a `Fulfillment` before accessing a field that
-  belongs to just one variant. After an `isinstance` check narrows the value to
-  `ShipToAddress`, the checker knows `shipping_address` is a `str`.
 - **Make exhaustive handling checkable.** When handling every case of a union,
   `Literal`, or enum, put `assert_never(value)` in the final `else` or
   `case _` branch.
