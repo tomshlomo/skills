@@ -156,7 +156,7 @@ on-demand guide when it applies to your task.
   hide failures and leave their causes unaddressed. Give callers enough context
   to understand what went wrong. Reserve fallbacks for expected conditions
   covered by the operation's contract.
-- **Prefer required parameters and fields internally.** At public boundaries
+- **Avoid defaults for internal parameters and fields.** At public boundaries
   such as CLIs, configuration, and APIs, use a default when omission has a
   clear meaning or preserves existing behavior. Keep the value required when
   the caller should make the decision.
