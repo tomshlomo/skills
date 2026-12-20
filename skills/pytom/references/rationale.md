@@ -104,11 +104,20 @@ Changes through shared references can invalidate a decision that another part of
 
 ### Prefer frozen classes
 
-Freezing a model catches accidental reassignment after construction. When the project leaves the choice open, use `@attrs.frozen` for data models. A frozen instance can still hold a mutable value. For example, another reference to a list inside the instance can still append to it.
+Freezing catches accidental field reassignment after construction. Prefer
+`@attrs.frozen` for classes whose state should stay fixed, or
+`@dataclass(frozen=True)` when the project's dependency constraints rule out
+attrs. When a computation depends only on stable inputs, its cached result
+remains valid. A frozen instance can still hold a mutable value. For example,
+another reference to a list inside the instance can still append to it.
 
 ### Derive values from stored state
 
-Store the inputs to a calculation and use a property for its result. For example, store two values and calculate their total as a property. Use `cached_property` when computation warrants caching and its inputs stay stable.
+Store the inputs to a calculation and use a property for its result.
+`cached_property` computes the result on first access and caches it on the
+instance. This keeps the calculation out of the constructor and avoids adding
+a derived field in a post-init hook. Use it when computation warrants caching
+and its inputs stay stable.
 
 An old pickle can carry a stale result if the class saved a derived field and its formula has since changed. The default slotted `@attrs.frozen` implementation excludes cached properties from the pickle state. After loading, the first access computes the value with the current formula. A frozen stdlib dataclass with an instance dictionary also supports `cached_property`, and its default pickle state includes a populated cache.
 
