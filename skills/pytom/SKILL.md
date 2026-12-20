@@ -161,62 +161,71 @@ on-demand guide when it applies to your task.
   clear meaning or preserves existing behavior. Keep the value required when
   the caller should make the decision.
 - **Prefer keyword-only parameters when they help callers.** Use `*` when a
-  function takes many parameters or when names clarify the call or prevent
-  callers from swapping similar values.
-- **Keep construction lightweight.** Have constructors establish valid state
-  and move heavy work to a named operation. Prefer invariants the model can
-  enforce by construction. For inexpensive runtime checks, start with the
-  model library's field validators or constraints. Use a model-level validator
-  or post-init hook when field-level validation is insufficient.
-- **Name distinct construction paths.** Use named factories when callers can
-  construct an object from different representations, such as
+  function has many parameters or when positional arguments are easy to mix
+  up. Names make each argument's role clear at the call site. For example,
+  `copy_report(source=old_path, destination=new_path)`.
+- **Keep construction lightweight.** Use constructors to establish valid state.
+  Put I/O and expensive setup in named operations so callers can see when they
+  happen. Prefer representations that enforce their invariants by construction.
+  For inexpensive checks, start with field validators or constraints. Use a
+  model-level validator or post-init hook when the field-level API cannot
+  express a check.
+- **Name distinct construction paths.** Give each input representation a named
+  factory so callers can see what it expects. For example,
   `Rectangle.from_corners(...)` and `Rectangle.from_origin_and_size(...)`.
 
 ## State, lifetimes, and iteration
 
 - **Prefer immutability over mutable state.**
-- **Prefer frozen classes.** When state can stay fixed after construction,
-  prefer a frozen class. For data models, prefer `@attrs.frozen`.
-- **Derive values from stored state.** Store the inputs and expose the derived
-  value as a property. Use `@cached_property` when the calculation warrants
-  caching and its inputs stay stable.
+- **Prefer frozen classes.** Freeze objects whose state should stay fixed
+  after construction so accidental field reassignment fails immediately.
+  For data models, prefer `@attrs.frozen`.
+- **Derive values from stored state.** Store the inputs and expose the result
+  as a property so the derived value stays consistent with them. Use
+  `@cached_property` when the calculation warrants caching and its inputs
+  stay stable.
 - **Guarantee cleanup by construction.** When an operation requires a matching
   cleanup step, prefer an API that exposes it through a context manager.
   The caller declares the lifetime with `with`, and cleanup runs when the
-  block exits. Prefer `@contextlib.contextmanager` when implementing one.
-  Put setup before `yield` and any explicit cleanup in a `finally` block around it.
-- **Prefer one-way ownership.** When modeling object lifetimes, a cycle of
-  strong references relies on the garbage collector for cleanup.
-- **Prefer lazy iteration.** For values consumed in a single pass, prefer a
-  generator expression or `yield` to building an intermediate collection.
-  Use `map`, `filter`, and `reduce` sparingly. Build a collection when callers
-  need indexing or repeated traversal. When allocation cost is negligible,
-  choose whichever form reads more clearly.
+  block exits, including on an early return or exception. Prefer
+  `@contextlib.contextmanager` when implementing one. Put setup before `yield`
+  and any explicit cleanup in a `finally` block around it.
+- **Prefer one-way ownership.** This avoids cycles of strong references that
+  rely on the garbage collector for cleanup.
+- **Prefer lazy iteration.** For values consumed in a single pass, use a
+  generator expression or `yield` to avoid allocating an intermediate collection.
+  Use `map`, `filter`, and `reduce` sparingly, when they make the operation easier
+  to read. Build a collection when callers need indexing or repeated traversal.
+  When allocation cost is negligible, choose whichever form reads more clearly.
 
 ## Code organization
 
 - **Give shared rules a single source of truth.** When multiple parts of the
-  system must agree on how a value is derived or interpreted, define the rule
-  once and have each part use that definition. For example, let both the
-  writer and the reader call `transactions_path(user_id, date)`.
-- **Keep generic operations separate from application logic.** When a generic
-  operation would obscure the workflow, keep it in a separate function or
-  perhaps even a separate module.
+  system must agree on how to derive or interpret a value, define the rule in
+  one place so their implementations stay in sync as it changes. For example,
+  have both the writer and the reader call `transactions_path(user_id, date)`.
+- **Keep generic operations separate from application logic.** Move a generic
+  operation to a separate function or perhaps even its own module when it would
+  obscure the workflow. This keeps domain decisions visible and makes the helper
+  easier to test on its own.
 - **Align package boundaries with deployment boundaries.** For independently
   shipped components in one repo, prefer separate packages in a `uv` workspace.
+  Each package declares its own dependencies, so you can see what each
+  deployment needs.
 
 ## Avoid boilerplate
 
-For generic tasks, look for standard-library features or well-tested packages.
-Reuse keeps the application code focused and gives it tested handling of edge
-cases.
+When a task is generic, look for a standard-library feature or a well-tested
+package that already handles it. Reuse gives you tested handling of edge cases
+and can keep the application code shorter.
 
-- **Serialization and conversion to standard types.** Use the APIs that go
-  with the model library for JSON, dictionaries, and other standard values,
-  including validation and field aliases. For `attrs`, use an explicit
+- **Serialization and conversion to standard types.** Use the conversion APIs
+  for your model library when working with JSON, dictionaries, and other
+  standard Python values. Reuse library validation and field aliases to keep
+  the external format in sync with the model. For `attrs`, use an explicit
   `cattrs.Converter` and register tagged unions with `configure_tagged_union`.
-  For Pydantic, use its validation and dump methods and declare discriminated
-  unions with `Field(discriminator=...)`.
+  For Pydantic, use its validation and dump methods and declare tagged unions
+  with `Field(discriminator=...)`.
 - **Iterator helpers.** Prefer helpers from `itertools` or `more-itertools`
   (e.g., `pairwise`, `cycle`, `batched`, `windowed`) when they express the
   iteration pattern directly and handle the bookkeeping for you.
