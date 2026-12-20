@@ -234,7 +234,7 @@ package that already handles it. Reuse gives you tested handling of edge cases
 and can keep the application code shorter. Keeping general-purpose work in
 libraries makes the logic specific to your application easier to follow.
 
-- **Let class libraries supply routine methods.** Prefer `attrs` or `dataclasses` for
+- **Avoid hand written classes.** Prefer `attrs` or `dataclasses` for
   classes defined by their fields, or Pydantic when you need its validation.
   Let the library supply `__init__`, `__repr__`, and `__eq__` so those methods
   follow the fields as they change. Use the default `__str__` when it fits.
