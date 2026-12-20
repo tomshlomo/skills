@@ -231,7 +231,8 @@ on-demand guide when it applies to your task.
 
 When a task is generic, look for a standard-library feature or a well-tested
 package that already handles it. Reuse gives you tested handling of edge cases
-and can keep the application code shorter.
+and can keep the application code shorter. Keeping general-purpose work in
+libraries makes the logic specific to your application easier to follow.
 
 - **Serialization and conversion to standard types.** Use the conversion APIs
   for your model library when working with JSON, dictionaries, and other
