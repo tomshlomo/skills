@@ -236,10 +236,7 @@ libraries makes the logic specific to your application easier to follow.
 
 - **Avoid hand written classes.** Prefer `attrs` or `dataclasses` for
   classes defined by their fields, or Pydantic when you need its validation.
-  Let the library supply `__init__`, `__repr__`, `__eq__`, etc. These methods
-  follow the fields as they change. Use the default `__str__` when it fits.
-  With `attrs` or dataclasses, enable `order=True` when comparing fields in
-  declaration order suits the class.
+  Let the library supply `__init__`, `__repr__`, `__eq__`, etc.
 - **Avoid handwritten serialization and deserialization.** Use library
   conversion APIs for JSON, dictionaries, and other standard Python values.
   Reuse validation and field aliases to keep the external format in sync with
