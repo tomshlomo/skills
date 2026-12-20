@@ -149,6 +149,14 @@ In a `uv` workspace, package-level dependencies expose what each independently s
 
 ## Avoid boilerplate
 
+### Let class libraries supply routine methods
+
+Declaring the fields once keeps the constructor, representation, and equality
+in sync as fields change. For `attrs` classes and dataclasses, the default
+`__str__` uses `__repr__`. Pydantic models provide their own string
+representation. With `attrs` or dataclasses, `order=True` generates comparisons
+based on the fields in declaration order.
+
 ### Avoid handwritten serialization and deserialization
 
 Handwritten field mappings can drift from the model or apply validation inconsistently. Use the conversion library for JSON, dictionaries, and other standard values, with its validation and field alias features at the boundary. For `attrs`, use an explicit `cattrs.Converter` and its `structure` and `unstructure` methods. Register a tagged union with `configure_tagged_union(Fulfillment, converter)`, which uses the variant’s class name in `_type` by default. With Pydantic, use its validation and dump methods and set a discriminator on tagged unions with `Field(discriminator=...)`.
