@@ -40,3 +40,9 @@ Set up the mock in a fixture and replace only the external operation the test ne
 ## Group related assertions in one test
 
 When checks share essentially the same setup and exercise the same scenario, run the operation once and assert the related outcomes together.
+
+## Parametrize variations of the same test
+
+Use `pytest.mark.parametrize` when cases share the same test logic and vary
+only in their inputs or expected results. This keeps the test logic in one
+place and lets pytest report each case separately.

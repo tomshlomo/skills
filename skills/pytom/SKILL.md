@@ -225,7 +225,8 @@ on-demand guide when it applies to your task.
 - **Align package boundaries with deployment boundaries.** For independently
   shipped components in one repo, prefer separate packages in a `uv` workspace.
   Each package declares its own dependencies, so you can see what each
-  deployment needs.
+  deployment needs. Put shared code in workspace packages and have each
+  consumer declare the shared packages it uses.
 
 ## Avoid boilerplate
 
@@ -261,5 +262,3 @@ libraries makes the logic specific to your application easier to follow.
   Read [logging.md](references/logging.md) when adding or changing logs.
 - **Testing.** Test observable behavior with focused, distinct tests.
   Read [testing.md](references/testing.md) when writing tests.
-- **Package layout.** Read [project-structure.md](references/project-structure.md)
-  when creating or reorganizing packages.

@@ -51,7 +51,7 @@ Breaks the explanation of the current topic into smaller steps, so a question or
 
 Applies Tom's Python style to Python edits. The main guide covers typing, data
 modeling, API design, resource lifetimes, and code organization, with on-demand
-guides for CLIs, marimo, logging, testing, and package layout.
+guides for CLIs, marimo, logging, and testing.
 
 Install PyTom globally:
 
