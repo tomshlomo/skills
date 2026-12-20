@@ -149,7 +149,7 @@ In a `uv` workspace, package-level dependencies expose what each independently s
 
 ## Avoid boilerplate
 
-### Let class libraries supply routine methods
+### Avoid hand written classes
 
 Declaring the fields once keeps the constructor, representation, and equality
 in sync as fields change. For `attrs` classes and dataclasses, the default
