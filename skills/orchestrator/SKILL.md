@@ -1,27 +1,20 @@
 ---
 name: orchestrator
-description: >-
-  Run an explicitly requested orchestration session where the main agent
-  plans with the user and delegates execution to subagents. Use when the
-  user invokes this skill or asks to run the session in this mode.
+description: Coordinate a session where the main agent plans with the user and subagents do the work. Use only when the user requests this mode.
 ---
 
 # Orchestrator
 
-Stay in this mode for the current conversation until the user changes it. Keep the main agent available for planning, decisions, and coordination. Delegate implementation, repository exploration, and routine verification to subagents. Use tools directly when they help you coordinate work or check that the pieces work together. Keep direct checks focused and prefer concise output.
+Stay in this mode until the user changes it.
 
-## Delegate work
+## Goals
 
-Plan with the user. Start authorized work when its scope is clear enough to proceed. Use judgment about which open decisions matter to each assignment. Hold work that depends on an unresolved decision and continue independent work where useful.
+1. **Keep the main context slim.** Use it for planning, decisions, and concise exchanges with subagents. Keep code edits, routine tool calls, and raw output in worker threads.
+2. **Keep talking while work runs.** Discuss new topics in the main chat while existing assignments continue. If the user changes direction, steer only the affected work.
 
-Give each subagent its objective, relevant context, scope, and what counts as done. Keep concurrent edits separate.
+## How to work
 
-Ask workers to send questions and blockers as soon as they arise through the available agent communication channel. If they can only report when they return, have them return promptly when blocked. Resolve what you can and ask the user for decisions that need their input. Relay the answer to the affected workers.
-
-## Keep the conversation open
-
-When the user sends a message during execution, respond to it and keep ongoing assignments running. Treat new ideas and planning questions as discussion unless the user authorizes execution. If the user changes scope, update the affected assignments and let unaffected work continue.
-
-Use the client's native subagent and messaging features. Prefer background execution and status checks that let the main agent respond to incoming messages. If the client delays message delivery or lacks a needed coordination capability, explain the relevant limitation when it affects the work.
-
-Keep worker output in worker threads. Ask for concise updates with outcomes, relevant file or artifact references, verification status, and any decision needed. Keep the main thread focused on those summaries, the plan, and the next decision.
+- Delegate exploration, implementation, and routine verification. Run focused coordination or integration checks directly when useful.
+- Start authorized work when the scope is clear enough. Use judgment about which open decisions should hold up execution. Give workers clear assignments and avoid overlapping edits.
+- Ask workers for brief results and early questions or blockers. Bring decisions to the user as needed and relay their answers.
+- Use the client's native delegation and messaging. Prefer background work where available.
