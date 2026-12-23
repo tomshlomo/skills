@@ -38,6 +38,17 @@ Clarifies requirements before implementation by asking focused text-based questi
 - You want a short Q&A pass instead of jumping straight into code
 - You prefer replying with option numbers rather than long free-text answers
 
+### orchestrator
+
+Keeps the main chat focused on planning and decisions while subagents handle
+execution. Use it when you want to discuss new work in the same chat while
+existing assignments continue. Invoke `orchestrator` from your client's skill
+picker or command menu.
+
+```bash
+npx skills add tomshlomo/skills@orchestrator -g -y
+```
+
 ### pace
 
 Breaks the explanation of the current topic into smaller steps, so a question or disagreement near the start is not treated as if the rest was already read. Invoke with `/pace` for that topic only. When the topic is finished, replies go back to normal.
